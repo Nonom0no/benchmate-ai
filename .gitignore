@@ -1,0 +1,18 @@
+# Secret
+.env
+.streamlit/secrets.toml
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Index vektor (bisa dibuat ulang dengan: python -m rag.ingest)
+chroma_db/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
