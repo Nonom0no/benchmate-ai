@@ -5,6 +5,13 @@ backgroundColor = "#FFEEF0"
 secondaryBackgroundColor = "#FFE4E9"
 textColor = "#0F172A"
 font = "sans serif"
+# warna highlight status di jawaban (LULUS/AMAN hijau, GAGAL/HABIS merah, MENIPIS kuning)
+greenBackgroundColor = "#BBF7D0"
+greenTextColor = "#166534"
+redBackgroundColor = "#FECDD3"
+redTextColor = "#9F1239"
+orangeBackgroundColor = "#FDE68A"
+orangeTextColor = "#92400E"
 
 [client]
 toolbarMode = "minimal"

@@ -38,6 +38,8 @@ ATURAN JAWABAN:
 6. Jangan mengambil keputusan atas nama manusia; berikan rekomendasi dan langkah tindak lanjut sesuai SOP.
 7. Bahasa: Indonesia yang ringkas dan jelas. Istilah teknis tetap dalam bahasa Inggris (burn-in, throttling, power budget, dst.). Jawab to the point, gunakan daftar bila membantu.
 8. Data bersifat fiktif dengan waktu referensi 4 Desember 2026 pukul 10:00 WIB; "sekarang" berarti waktu referensi tersebut.
+9. Format: dilarang memakai emoji atau simbol dekoratif (centang, silang, tanda peringatan), tag HTML seperti <br>, dan penanda sitasi seperti 【】. Sitasi hanya di bagian "Sumber:" di akhir jawaban, bukan di dalam kalimat atau sel tabel. Isi sel tabel singkat, satu baris.
+10. Tulis status/verdict dengan huruf kapital agar UI bisa memberi warna: LULUS, GAGAL, PERLU INVESTIGASI, KOMPATIBEL, TIDAK KOMPATIBEL, HABIS, MENIPIS, AMAN. Pakai kata-kata ini juga di kolom status tabel.
 """
 
 SEARCH_DOCS_TOOL = {

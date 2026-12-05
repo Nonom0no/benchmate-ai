@@ -87,6 +87,15 @@ div[data-baseweb="textarea"] textarea {background:#fff !important; font-size:1re
 .oz-chip.none {background:#F1F5F9; color:#475569; border-color:#E2E8F0;}
 .oz-status {display:flex; justify-content:space-between; align-items:center; font-size:.84rem; padding:.35rem 0;
   border-bottom:1px solid #FDE2E7;}
+/* tabel di dalam jawaban: tetap di dalam kartu, scroll horizontal bila terlalu lebar */
+[class*="st-key-tiket_"] [data-testid="stMarkdownContainer"] {max-width:100%; overflow-x:auto;}
+[data-testid="stMarkdownContainer"] table {border-collapse:collapse; font-size:.84rem; min-width:100%; margin:.4rem 0 .9rem 0;}
+[data-testid="stMarkdownContainer"] th {background:var(--oz-tint); color:var(--oz-ink); font-weight:700; text-align:left;}
+[data-testid="stMarkdownContainer"] th, [data-testid="stMarkdownContainer"] td {
+  border:1px solid var(--oz-line) !important; padding:.5rem .75rem !important; vertical-align:top;}
+[data-testid="stMarkdownContainer"] th:first-child, [data-testid="stMarkdownContainer"] td:first-child {white-space:nowrap;}
+/* highlight status di jawaban */
+[data-testid="stMarkdownColoredBackground"] {border-radius:6px; padding:.05rem .45rem; font-weight:700; font-size:.92em;}
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -134,11 +143,35 @@ _VERDICT = re.compile(r"\*{0,2}\b(TIDAK KOMPATIBEL|PERLU INVESTIGASI|KOMPATIBEL|
 _WARNA = {"LULUS": "green", "AMAN": "green", "KOMPATIBEL": "green",
           "GAGAL": "red", "HABIS": "red", "TIDAK KOMPATIBEL": "red",
           "MENIPIS": "orange", "PERLU INVESTIGASI": "orange"}
+_DIREKTIF = re.compile(r"(:(?:green|red|orange)-background\[[^\]]*\])")
+_EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]")
+
+
+def _bersihkan(teks: str) -> str:
+    """Jaring pengaman untuk keluaran model: buang emoji, tag <br>, dan penanda sitasi aneh.
+    Emoji status (centang/silang/peringatan) diubah jadi highlight warna pada teks di sebelahnya."""
+    teks = re.sub(r"<br\s*/?>", " · ", teks, flags=re.I)
+    teks = teks.replace("【", "(").replace("】", ")")
+
+    def tandai(warna):
+        def f(m):
+            isi = m.group(1).replace("*", "").replace("[", "(").replace("]", ")")
+            inti = isi.rstrip()
+            return f":{warna}-background[{inti}]{isi[len(inti):]}" if inti else ""
+        return f
+
+    teks = re.sub(r"[\u2705\u2714\u2611]\uFE0F?\s*((?:[^|\n.;,]|[.,](?=\d)){0,60})", tandai("green"), teks)
+    teks = re.sub(r"[\u274C\u2716\u2718]\uFE0F?\s*((?:[^|\n.;,]|[.,](?=\d)){0,60})", tandai("red"), teks)
+    teks = re.sub(r"\u26A0\uFE0F?\s*((?:[^|\n.;,]|[.,](?=\d)){0,60})", tandai("orange"), teks)
+    return _EMOJI.sub("", teks)
 
 
 def _highlight(teks: str) -> str:
     """Beri highlight warna pada kata status berhuruf kapital (LULUS, GAGAL, HABIS, dst.) di jawaban."""
-    return _VERDICT.sub(lambda m: f":{_WARNA[m.group(1)]}-background[{m.group(1)}]", teks)
+    bagian = _DIREKTIF.split(teks)  # bagian ganjil = direktif warna yang sudah ada, jangan dibungkus ulang
+    for i in range(0, len(bagian), 2):
+        bagian[i] = _VERDICT.sub(lambda m: f":{_WARNA[m.group(1)]}-background[{m.group(1)}]", bagian[i])
+    return "".join(bagian)
 
 
 def _jalur(tool_calls) -> str:
@@ -206,7 +239,7 @@ def _render_tiket(t):
         if t["error"]:
             st.error(t["error"])
         else:
-            st.markdown(_highlight(t["answer"]) if t["answer"] else "_(tidak ada jawaban)_")
+            st.markdown(_highlight(_bersihkan(t["answer"])) if t["answer"] else "_(tidak ada jawaban)_")
         _bukti(t)
 
 
