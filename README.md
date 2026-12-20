@@ -126,3 +126,9 @@ Semua contoh tersedia sebagai tombol di panel "Kasus contoh" (kanan UI).
 
 ## Keamanan
 `.env` ada di `.gitignore`; hanya `.env.example` (tanpa secret) yang di-commit. Jangan pernah menaruh API key di kode atau README.
+
+## Screenshot demo
+![Tampilan awal](docs/screenshots/01-awal.png)
+![Skenario 1: kasus normal dengan bukti MCP dan RAG](docs/screenshots/02-normal.png)
+![Skenario 2: informasi tidak tersedia](docs/screenshots/03-tidak-tersedia.png)
+![Skenario 3: di luar topik](docs/screenshots/04-di-luar-topik.png)
